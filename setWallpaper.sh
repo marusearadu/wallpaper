@@ -11,3 +11,4 @@ if [ ! -f $wallpaper ]; then
 fi
 
 plasma-apply-wallpaperimage "$wallpaper" >/dev/null
+echo "wallpaper set"
