@@ -1,0 +1,66 @@
+import os
+import requests
+from pathlib import Path
+from dotenv import load_dotenv
+from datetime import datetime as dt
+
+load_dotenv("keys.env")
+__header = {
+    "Authorization": f"Client-ID {os.getenv('UNSPLASH_ACCESS_KEY')}"
+}
+__goodDims = [(3840, 2160), (2560, 1440), (1920, 1080)]
+
+def retrieveRandom(saveDir: Path | str = Path("./downloads"), params: dict[str, str] = {}) -> None:
+    """
+    The only supported parameters for this function are:
+    - collections: public collection ID(‘s) to filter selection. If multiple, comma-separated
+    - topic: public topic ID(‘s) to filter selection. If multiple, comma-separated
+    - username: limit selection to a single user
+    - query: limit selection to photos matching a search term
+    - orientation: valid values = landscape / portrait / squarish [no effect as it's hard-coded to be landscape in code]
+    - content_filter: high / low; default = low
+    - count: the number of photos to retrieve, default = 1
+    """
+    assert isinstance(saveDir, (Path, str)), "saveDir must be a Path or string."
+    assert isinstance(params, dict), "params must be a dictionary."
+    for key in params.keys():
+        assert key in [
+            "collections", "topic", "username", "query", "orientation", "content_filter", "count"
+        ], f"Invalid parameter: {key}"
+
+    __paramsWithOrientation = {**params, "orientation": "landscape"}
+    if isinstance(saveDir, str):
+        savePath = Path(saveDir) / f"img{dt.now().date().strftime('%d-%m-%y')}.jpg"
+    else:
+        savePath = saveDir / f"img{dt.now().date().strftime('%d-%m-%y')}.jpg"
+
+    response = requests.get(
+        "https://api.unsplash.com/photos/random", 
+        headers = __header, 
+        params = __paramsWithOrientation
+    )
+    assert response.status_code == 200, "Failed to retrieve image metadata."
+
+    width = None
+    height = None
+    for w, h in __goodDims:
+        if width is None or (response.json()['width'] >= w and response.json()['height'] >= h):
+            width = w
+            height = h
+            break
+
+    assert width is not None and height is not None, "No suitable dimensions found."
+
+    fullImgURL = response.json()['urls']['raw'] + f"&w={width}&h={height}&fit=crop&crop=center&q=100"
+    fullImg    = requests.get(fullImgURL)
+
+    assert fullImg.status_code == 200, "Failed to retrieve image."
+    try:
+        with open(savePath, "wb") as f:
+            f.write(fullImg.content)
+        print(f"Image with resolution {width}x{height} saved to {savePath}.")
+    except Exception as e:
+        print(f"Error saving image: {e}")
+    finally:
+        fullImg.close()
+        response.close()
