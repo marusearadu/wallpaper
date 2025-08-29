@@ -23,10 +23,14 @@ def retrieveRandom(saveDir: Path | str = Path("./downloads"), params: dict[str, 
     """
     assert isinstance(saveDir, (Path, str)), "saveDir must be a Path or string."
     assert isinstance(params, dict), "params must be a dictionary."
+    __paramsWithOrientation = {}
     for key in params.keys():
-        assert key in [
+        if key in [
             "collections", "topic", "username", "query", "orientation", "content_filter", "count"
-        ], f"Invalid parameter: {key}"
+        ]:
+            __paramsWithOrientation[key] = params[key]
+        else:
+            print(f"Ignoring invalid parameter {{{key}: {params[key]}}}")
 
     __paramsWithOrientation = {**params, "orientation": "landscape"}
     if isinstance(saveDir, str):
