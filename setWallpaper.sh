@@ -14,7 +14,7 @@ if [ ! -f $wallpaper ]; then
 	eval "$(micromamba shell hook --shell zsh)"
 	micromamba activate wallpaper
 	python unsplashRetriever.py
+	plasma-apply-wallpaperimage "$wallpaper" >/dev/null
 fi
 
-plasma-apply-wallpaperimage "$wallpaper" >/dev/null
 echo "Wallpaper set."
