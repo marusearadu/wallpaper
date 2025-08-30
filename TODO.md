@@ -1,6 +1,4 @@
 - add support for different parameters (using flags)
-- add unsplash as another source
+- add synology as another source
 - save the source of the photos
-- rewrite the paths
-- make sure the file is run once daily
 - remove photos after 10 days
