@@ -1,14 +1,20 @@
 #!/bin/bash
-workingDir="$HOME/Programming/wallpaper"
-wallpaper="$workingDir/downloads/img$(date '+%d-%m-%y').jpg"
+
+if [ "$(whoami)" != "marisu" ]; then
+  echo "This script must be run as marisu."
+  exit 1
+fi
+
+cd "$HOME/Programming/wallpaper"
+wallpaper="$PWD/downloads/img$(date '+%d-%m-%y').jpg"
 
 if [ ! -f $wallpaper ]; then
-	echo -e "retrieving new random image...\n"
+	echo "Retrieving new random image..."
 	
 	eval "$(micromamba shell hook --shell zsh)"
 	micromamba activate wallpaper
-	python "$workingDir/unsplashRetriever.py"
+	python unsplashRetriever.py
 fi
 
 plasma-apply-wallpaperimage "$wallpaper" >/dev/null
-echo "wallpaper set"
+echo "Wallpaper set."
