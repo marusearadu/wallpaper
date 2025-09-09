@@ -1,4 +1,5 @@
 import os
+import time
 import requests
 from pathlib import Path
 from dotenv import load_dotenv
@@ -38,11 +39,28 @@ def retrieveRandom(saveDir: Path | str = __saveDir, params: dict[str, str] = {})
     savePath = Path(saveDir) / f"img{dt.now().date().strftime('%d-%m-%y')}.jpg"
     fullSavePath = Path(saveDir) / f"full/{dt.now().date().strftime('%d-%m-%y')}.jpg"
 
-    response = requests.get(
-        "https://api.unsplash.com/photos/random", 
-        headers = __header, 
-        params = __paramsWithOrientation
-    )
+    connectionTimeout = 5  # seconds
+    while True:
+        try:
+            response = requests.get(
+                "https://api.unsplash.com/photos/random", 
+                headers = __header, 
+                params = __paramsWithOrientation
+            )
+            break
+        
+        # except no internet connection
+        except requests.exceptions.ConnectionError:
+            print(f"No internet connection. Retrying in {connectionTimeout} seconds...")
+            time.sleep(max(30, connectionTimeout))
+            connectionTimeout += 5
+
+        # except any other request exception
+        except requests.exceptions.RequestException as e:
+            print(f"Request failed: {e}. Retrying in {connectionTimeout} seconds...")
+            time.sleep(max(30, connectionTimeout))
+            connectionTimeout += 5
+        
     assert response.status_code == 200, "Failed to retrieve image metadata."
 
     width = None
