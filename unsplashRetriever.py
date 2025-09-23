@@ -81,8 +81,8 @@ def retrieveRandom(saveDir: Path | str = __saveDir, params: dict[str, str] = {},
 
     assert width is not None and height is not None, "No suitable dimensions found."
 
-    source     = response.json()['links']['html']
-    cropImgURL = response.json()['urls']['raw'] + f"&w={width}&h={height}&fit=crop&crop=center&q=100"
+    source     = response.json()[0]['links']['html']
+    cropImgURL = response.json()[0]['urls']['raw'] + f"&w={width}&h={height}&fit=crop&crop=center&q=100"
     cropImg    = requests.get(cropImgURL)
 
     if __sourceCSV.exists():
@@ -91,13 +91,13 @@ def retrieveRandom(saveDir: Path | str = __saveDir, params: dict[str, str] = {},
         # update today's date if it already exists
         if dt.now().date() in df.index:
             df.loc[dt.now().date(), 'source'] = source
-            df.to_csv(__sourceCSV)
         # else, append new row
         else:
             df = pd.concat([df, pd.DataFrame([source], 
                                              columns = ['source'], 
                                              index = pd.Index([dt.now().date()], name = 'date'))])
-            df.to_csv(__sourceCSV)
+        
+        df.to_csv(__sourceCSV)
 
     else:
         df = pd.DataFrame([source], 
