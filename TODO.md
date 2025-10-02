@@ -1,4 +1,0 @@
-- add support for different parameters (using flags)
-- add synology as another source
-- save the source of the photos
-- remove photos after 10 days
